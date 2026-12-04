@@ -48,10 +48,11 @@ canvas{width:100%;border-radius:8px;background:#000;display:block;margin-bottom:
 
 <h2>School details</h2>
 <div class="box"><div class="g">
-<label>Heading line 1<input type="text" id="h1" value="RDS’S VIDYANIKETAN CBSE"></label>
-<label>Heading line 2<input type="text" id="h2" value="SCHOOL MUDALGI"></label>
-<label>Tag on the right<input type="text" id="tag" value="OUR FACULTY"></label>
-<label>Last slide text<input type="text" id="endt" value="THANK YOU"></label>
+<label>Heading line 1<input type="text" id="h1" value=""></label>
+<label>Heading line 2<input type="text" id="h2" value=""></label>
+<label>Tag on the right<input type="text" id="tag" value=""></label>
+<label>Last slide text<input type="text" id="endt" value=""></label>
+<label>Contact email<input type="email" id="contact" value="notarobot20982@gmail.com"></label>
 <label>School logo<input type="file" id="logo" accept="image/*"></label>
 <label>Background music (optional)<input type="file" id="music" accept="audio/*"></label>
 <label>Video clip length (seconds)<input type="number" id="cs" value="2" min="1" max="10" step="0.5"></label>
@@ -90,11 +91,11 @@ function loadSel(){if(!document.fonts)return Promise.resolve();return Promise.al
 function addRow(n,d){
   const r=document.createElement('div');r.className='row';
   r.innerHTML='<input type="text" class="n" placeholder="Full name"><div class="g">'+
-  '<label>Designation<input type="text" class="d" placeholder="ASST TEACHER"></label>'+
+  '<label>Designation<input type="text" class="d" placeholder="Designation"></label>'+
   '<span></span><label>Photo<input type="file" class="p" accept="image/*"><small></small></label>'+
   '<label>Video clip<input type="file" class="v" accept="video/*"><small></small></label></div>'+
   '<div class="act"><button class="up">Move up</button><button class="dn">Move down</button><button class="rm">Remove</button></div>';
-  r.querySelector('.n').value=n||'';r.querySelector('.d').value=d||'ASST TEACHER';
+  r.querySelector('.n').value=n||'';r.querySelector('.d').value=d||'';
   r.querySelector('.p').onchange=e=>{const f=e.target.files[0],m=e.target.nextElementSibling;r._img=null;m.textContent='';if(!f)return;const i=new Image();i.onload=()=>{r._img=i;m.textContent='✓ Photo loaded';idle(i)};i.onerror=()=>{m.textContent='✗ This photo can’t be read. Use a JPG or PNG.'};i.src=URL.createObjectURL(f)};
   r.querySelector('.v').onchange=e=>{const f=e.target.files[0],m=e.target.nextElementSibling;r._vid=null;m.textContent='';if(!f)return;const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
     v.onloadeddata=()=>{r._vid=v;m.textContent='✓ Clip loaded'};
@@ -105,7 +106,7 @@ function addRow(n,d){
   r.querySelector('.rm').onclick=()=>r.remove();
   list.appendChild(r);
 }
-addRow('','PRINCIPAL');addRow();addRow();
+
 $('add').onclick=()=>addRow();
 $('logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{logo=i;idle()};i.src=URL.createObjectURL(f)};
 
@@ -224,6 +225,13 @@ function photo(o,t,dur){
 function clip(o,t){c.fillStyle='#000';c.fillRect(0,0,W,H);const v=o.vid;if(v.videoWidth)cover(v,v.videoWidth,v.videoHeight,1+.02*t);head()}
 function end(t){c.fillStyle='#000';c.fillRect(0,0,W,H);c.globalAlpha=Math.min(1,t/.4);txt($('endt').value,W/2,H/2,64,'center',W-60,'#fff','#fff');c.globalAlpha=1}
 function frame(s,t){s.k==='v'?clip(s.o,t):s.k==='p'?photo(s.o,t,s.dur):end(t)}
+function watermark(){
+  const email=$('contact').value.trim();
+  mc.save();mc.textAlign='right';mc.textBaseline='bottom';mc.fillStyle='rgba(255,255,255,.72)';mc.shadowColor='rgba(0,0,0,.55)';mc.shadowBlur=4;
+  mc.font='600 18px Montserrat, sans-serif';mc.fillText('esSeNce',W-18,H-34);
+  if(email){mc.font='500 12px Montserrat, sans-serif';mc.fillText(email,W-18,H-14)}
+  mc.restore()
+}
 function trans(k,e){
   mc.save();mc.globalAlpha=1;mc.clearRect(0,0,W,H);
   if(k===0){mc.drawImage(pc,0,0);mc.globalAlpha=e;const z=1.1-.1*e;mc.drawImage(oc,W/2*(1-z),H/2*(1-z),W*z,H*z)}
@@ -233,7 +241,7 @@ function trans(k,e){
   else if(k===3){mc.drawImage(pc,0,-H*.25*e);mc.drawImage(oc,0,H*(1-e))}
   else{const z=1+.5*e;mc.globalAlpha=1-e;mc.drawImage(pc,W/2*(1-z),H/2*(1-z),W*z,H*z);mc.globalAlpha=e;const w=.8+.2*e;mc.drawImage(oc,W/2*(1-w),H/2*(1-w),W*w,H*w)}
   mc.restore()}
-function idle(img){photo({img:img||null,n:'STAFF NAME',d:'DESIGNATION'},1,2)}
+function idle(img){photo({img:img||null,n:'',d:''},1,2);watermark()}
 idle();loadSel().then(()=>idle());
 
 async function run(rec){
@@ -276,6 +284,7 @@ async function run0(rec){
     else frame(s,lt);
     if(sh)mc.restore();
     if(SLAM&&s.k==='p'&&lt<1.3)blast(lt);
+    watermark();
     $('st').textContent=(rec?'Recording… ':'Previewing… ')+Math.round(t)+' / '+Math.round(total)+' s';
     requestAnimationFrame(f)})()});
   if(aud){aud.pause();ac.close()}
