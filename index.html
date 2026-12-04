@@ -227,10 +227,8 @@ function end(t){c.fillStyle='#000';c.fillRect(0,0,W,H);c.globalAlpha=Math.min(1,
 function frame(s,t){s.k==='v'?clip(s.o,t):s.k==='p'?photo(s.o,t,s.dur):end(t)}
 function watermark(){
   const email=$('contact').value.trim();
-  mc.save();mc.textAlign='right';mc.textBaseline='bottom';mc.fillStyle='rgba(255,255,255,.72)';mc.shadowColor='rgba(0,0,0,.55)';mc.shadowBlur=4;
-  mc.font='600 18px Montserrat, sans-serif';mc.fillText('esSeNce',W-18,H-34);
-  if(email){mc.font='500 12px Montserrat, sans-serif';mc.fillText(email,W-18,H-14)}
-  mc.restore()
+  if(!email)return;
+  mc.save();mc.textAlign='right';mc.textBaseline='bottom';mc.font='600 13px Montserrat, sans-serif';mc.fillStyle='rgba(255,255,255,.72)';mc.shadowColor='rgba(0,0,0,.55)';mc.shadowBlur=4;mc.fillText(email,W-18,H-14);mc.restore()
 }
 function trans(k,e){
   mc.save();mc.globalAlpha=1;mc.clearRect(0,0,W,H);
